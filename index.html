@@ -3,90 +3,227 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#14161a">
+<meta name="theme-color" content="#15100d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NanOS">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 <title>Remote NanOS</title>
 <style>
+:root{--bg:#15100d;--low:#231b17;--mid:#30261f;--high:#4a3a30;--text:#f7f1ec;--soft:#bcaea4;--warm:#f2b48a;--ink:#2a170e;--bad:#ffb4a4}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{background:#14161a;color:#f1f2f4;font:17px/1.4 -apple-system,system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{background:var(--bg);color:var(--text);font:16px/1.35 -apple-system,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 [hidden]{display:none!important}
-main{height:100%;max-width:430px;margin:auto;display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) 24px max(20px,env(safe-area-inset-bottom))}
-button{font:inherit;color:inherit;border:0;background:#262a31;cursor:pointer;touch-action:none}
-button:focus-visible,input:focus-visible{outline:3px solid #8db4ff;outline-offset:3px}
-svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-#join{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
+main{height:100vh;height:100dvh;max-width:460px;margin:auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,.link{font:inherit;color:inherit;border:0;background:var(--mid);cursor:pointer;touch-action:manipulation;text-decoration:none}
+button:focus-visible,input:focus-visible,.link:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+button.on,button:active{background:var(--high)}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;flex:none}
+
+#join{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:24px;overflow:auto}
+#join img{width:76px;height:76px;border-radius:18px}
 #join h1{font-size:28px;line-height:1.2;font-weight:650}
-#join p{color:#b4b9c2}
-#say{min-height:1.4em}
-#say.bad{color:#ffb0a3}
-.main{background:#f1f2f4;color:#14161a;border-radius:14px;padding:15px;font-weight:600;width:100%}
+#join p,#join li{color:var(--soft)}
+#join ol{padding-left:22px;display:grid;gap:8px}
+#say.bad{color:var(--bad)}
+.main{background:var(--warm);color:var(--ink);border-radius:14px;padding:15px;font-weight:600;width:100%;text-align:center;display:block}
+.main:active{background:#ffcba8}
 .main:disabled{opacity:.5}
-input{width:100%;background:#262a31;border:0;border-radius:14px;padding:13px;color:inherit;font:600 28px/1.2 -apple-system,system-ui,sans-serif;letter-spacing:.2em;text-align:center;-webkit-user-select:text;user-select:text;touch-action:auto}
+.plain{background:none;color:var(--soft);padding:12px;width:100%}
+input[type=text]{width:100%;background:var(--low);border:0;border-radius:14px;padding:14px 16px;color:inherit;font:18px/1.3 -apple-system,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
+#code{font-weight:600;font-size:28px;letter-spacing:.2em;text-align:center}
 form{display:grid;gap:12px}
-#remote{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
-.bar{display:flex;justify-content:space-between;align-items:center}
-.round{width:60px;height:60px;border-radius:50%;display:grid;place-items:center}
-#pad{position:relative;width:min(100%,42vh);aspect-ratio:1;margin:auto;border-radius:50%;background:#262a31;overflow:hidden}
-#pad .d{position:absolute;background:none;display:grid;place-items:center}
+
+#remote{flex:1;min-height:0;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px;padding:8px 20px}
+.bar button{width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
+#link{flex:1;text-align:center;color:var(--soft);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#song{padding:4px 20px 0}
+#song b,#song span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#song b{font-weight:600}
+#song span{color:var(--soft);font-size:14px}
+.view{flex:1;min-height:0;padding:12px 20px;overflow:hidden}
+.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+
+#v-remote{display:flex;flex-direction:column;gap:14px}
+#hold{flex:1;min-height:0;display:grid;place-items:center;container-type:size}
+#pad{position:relative;width:min(100cqw,100cqh,320px);aspect-ratio:1;border-radius:50%;background:var(--low);overflow:hidden;touch-action:none}
+#pad button{position:absolute;background:none;display:grid;place-items:center;touch-action:none}
+#pad .d.on{color:var(--warm)}
 #u,#n{left:25%;width:50%;height:30%}#u{top:0}#n{bottom:0}
 #l,#r{top:25%;height:50%;width:30%}#l{left:0}#r{right:0}
-#ok{position:absolute;inset:30%;border-radius:50%;background:#383e48;font-weight:600}
-.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.keys button{height:64px;border-radius:22px;display:grid;place-items:center}
-button.on,#pad .d.on,#ok.on{background:#5a6373}
-@media (max-height:600px){.keys button,.round{height:48px}.round{width:48px}#remote{gap:10px}.keys{gap:10px}}
+#pad #ok{inset:30%;border-radius:50%;background:var(--mid);font-weight:600;font-size:18px}
+#pad #ok.on{background:var(--warm);color:var(--ink)}
+#touch{width:100%;height:100%;border-radius:28px;background:var(--low);display:grid;place-items:center;text-align:center;color:var(--soft);font-size:15px;touch-action:none;padding:20px}
+#touch.on{background:var(--mid)}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+.row button{height:54px;border-radius:18px;display:grid;place-items:center;touch-action:none}
+.row small{font-size:12px;font-weight:600}
+.slide{display:flex;align-items:center;gap:14px;padding:6px 20px 10px}
+.slide svg{color:var(--soft)}
+.slide button{background:none;display:grid;place-items:center;width:44px;height:44px;margin:0 -9px}
+.slide output{min-width:28px;text-align:right;font-variant-numeric:tabular-nums;color:var(--soft);font-size:15px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:none;margin:0;--at:0%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--warm),var(--warm)) 0/var(--at) 100% no-repeat var(--mid)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--text)}
+#seek::-webkit-slider-thumb{width:14px;height:14px;margin-top:-4px}
+#seek{height:26px}
+.times{display:flex;justify-content:space-between;color:var(--soft);font-size:12px;font-variant-numeric:tabular-nums;margin-top:-4px}
+
+#apps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px;padding-bottom:12px}
+#apps button{background:none;padding:0;font-size:13px;color:var(--soft);min-width:0}
+#apps i{display:grid;place-items:center;aspect-ratio:5/3;border-radius:12px;background:var(--mid) center/cover;margin-bottom:6px;font-style:normal;font-size:22px;font-weight:600;color:var(--text)}
+#apps button:active i{opacity:.6}
+#apps span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+#v-type{display:flex;flex-direction:column;gap:14px}
+.note{color:var(--soft);font-size:15px}
+.note.bad{color:var(--bad)}
+h2{font-size:15px;font-weight:600;color:var(--soft);margin:18px 0 8px}
+h2:first-child{margin-top:0}
+.list{border-radius:16px;overflow:hidden;background:var(--low)}
+.list button{width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;background:none;text-align:left;min-height:54px}
+.list button+button{border-top:1px solid var(--mid)}
+.list button:active{background:var(--mid)}
+.list span{flex:1}
+.list em{font-style:normal;color:var(--soft)}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.chips button{height:46px;border-radius:14px;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--warm);color:var(--ink);font-weight:600}
+
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--mid);padding:4px 8px}
+nav button{background:none!important;color:var(--soft);display:grid;justify-items:center;gap:2px;padding:7px 0;font-size:12px}
+nav button[aria-current=page]{color:var(--warm)}
+@media (max-height:600px){.row button{height:46px}.bar{padding:4px 20px}.bar button{width:42px;height:42px}#v-remote{gap:9px}.view{padding:8px 20px}.slide{padding-bottom:4px}nav button{padding:4px 0}}
+@media (prefers-reduced-motion:no-preference){button{transition:background-color .12s ease-out}}
 </style>
 </head>
 <body>
 <main>
 <section id="join">
+  <img src="icon-180.png" alt="">
   <h1>Remote NanOS</h1>
   <p id="say" role="status">Dekatkan iPhone ke TV, lalu sambungkan.</p>
+  <ol id="steps" hidden>
+    <li>Tekan tombol Bagikan di Safari.</li>
+    <li>Pilih Tambah ke Layar Utama.</li>
+    <li>Buka NanOS dari layar utama. Remote terbuka di Bluefy.</li>
+  </ol>
   <button class="main" id="go">Sambungkan ke TV</button>
+  <a class="main link" id="bluefy" hidden>Buka di Bluefy</a>
+  <button class="plain" id="copy" hidden>Salin alamat untuk Bluefy</button>
   <form id="pair" hidden>
-    <input id="code" inputmode="numeric" autocomplete="off" maxlength="7" aria-label="Kode sambung" placeholder="000000">
+    <input type="text" id="code" inputmode="numeric" autocomplete="off" maxlength="7" aria-label="Kode sambung" placeholder="000000">
     <button class="main">Masuk</button>
   </form>
 </section>
+
 <section id="remote" hidden>
   <div class="bar">
-    <button class="round" data-k="14" aria-label="Daya"><svg viewBox="0 0 24 24"><path d="M12 3v8M6.5 6.5a8 8 0 1 0 11 0"/></svg></button>
+    <button data-k="14" aria-label="Daya"><svg viewBox="0 0 24 24"><path d="M12 3v8M6.5 6.5a8 8 0 1 0 11 0"/></svg></button>
     <span id="link" role="status">Tersambung</span>
+    <button data-c="gsearch" aria-label="Cari di TV"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
   </div>
-  <div id="pad">
-    <button class="d" id="u" data-k="1" data-hold aria-label="Atas"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
-    <button class="d" id="l" data-k="3" data-hold aria-label="Kiri"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-    <button class="d" id="r" data-k="4" data-hold aria-label="Kanan"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-    <button class="d" id="n" data-k="2" data-hold aria-label="Bawah"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-    <button id="ok" data-k="5">OK</button>
+  <div id="song" hidden>
+    <b id="title"></b><span id="artist"></span>
+    <input type="range" id="seek" min="0" max="100" value="0" aria-label="Posisi lagu">
+    <div class="times"><span id="now"></span><span id="len"></span></div>
   </div>
-  <div class="keys">
-    <button data-k="6" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M9 6l-5 5 5 5M4 11h10a5 5 0 0 1 0 10h-2"/></svg></button>
-    <button data-k="7" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg></button>
-    <button data-k="12" data-hold aria-label="Volume turun"><svg viewBox="0 0 24 24"><path d="M3 9.5v5h4l5 4v-13l-5 4zM16 12h6"/></svg></button>
-    <button data-k="11" data-hold aria-label="Volume naik"><svg viewBox="0 0 24 24"><path d="M3 9.5v5h4l5 4v-13l-5 4zM16 12h6M19 9v6"/></svg></button>
-    <button data-k="10" aria-label="Lagu sebelumnya"><svg viewBox="0 0 24 24"><path d="M19 6v12l-10-6zM6 6v12"/></svg></button>
-    <button data-k="8" aria-label="Putar atau jeda"><svg viewBox="0 0 24 24"><path d="M4 6v12l9-6zM17 6v12M21 6v12"/></svg></button>
-    <button data-k="9" aria-label="Lagu berikutnya"><svg viewBox="0 0 24 24"><path d="M5 6v12l10-6zM18 6v12"/></svg></button>
-    <button data-k="13" aria-label="Bisukan"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4zM17 9.5l4 5M21 9.5l-4 5"/></svg></button>
+
+  <div class="view" id="v-remote">
+    <div id="hold">
+      <div id="pad">
+        <button class="d" id="u" data-k="1" data-hold aria-label="Atas"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+        <button class="d" id="l" data-k="3" data-hold aria-label="Kiri"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="d" id="r" data-k="4" data-hold aria-label="Kanan"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="d" id="n" data-k="2" data-hold aria-label="Bawah"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button id="ok">OK</button>
+      </div>
+      <div id="touch" hidden>Geser untuk pindah, ketuk untuk OK, tahan untuk menu</div>
+    </div>
+    <div class="row">
+      <button data-k="6" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M9 6l-5 5 5 5M4 11h10a5 5 0 0 1 0 10h-2"/></svg></button>
+      <button data-k="7" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg></button>
+      <button data-c="gcontrols" aria-label="Kontrol cepat"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="3.5"/><rect x="3" y="13" width="18" height="7" rx="3.5"/><path d="M7 7.5h.01M17 16.5h.01"/></svg></button>
+      <button id="swap" aria-label="Ganti ke touchpad"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11l5 1.2a2.5 2.5 0 0 1 1.9 2.9L18 20H10l-4-5.5a1.5 1.5 0 0 1 2.3-1.9L9 13.4z"/></svg></button>
+    </div>
+    <div class="row">
+      <button data-k="10" aria-label="Sebelumnya"><svg viewBox="0 0 24 24"><path d="M19 6v12l-10-6zM6 6v12"/></svg></button>
+      <button data-c="j-10" aria-label="Mundur 10 detik"><small>−10 dtk</small></button>
+      <button data-k="8" aria-label="Putar atau jeda"><svg viewBox="0 0 24 24" id="play"><path d="M7 5v14l11-7z"/></svg></button>
+      <button data-c="j10" aria-label="Maju 10 detik"><small>+10 dtk</small></button>
+      <button data-k="9" aria-label="Berikutnya"><svg viewBox="0 0 24 24"><path d="M5 6v12l10-6zM18 6v12"/></svg></button>
+    </div>
   </div>
+
+  <div class="view scroll" id="v-apps" hidden><div id="apps"></div><p class="note" id="noapps">Mengambil daftar aplikasi…</p></div>
+
+  <div class="view" id="v-type" hidden>
+    <p class="note" id="field" role="status">Buka kolom teks di TV, lalu ketik di sini.</p>
+    <input type="text" id="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Ketik untuk TV" aria-label="Teks untuk TV">
+    <div class="row">
+      <button id="erase">Hapus</button>
+      <button id="clear">Kosongkan</button>
+      <button id="enter">Enter</button>
+    </div>
+    <p class="note">Mikrofon di keyboard iPhone juga bisa dipakai untuk mendikte. Di aplikasi yang memakai keyboard sendiri, seperti YouTube dan Netflix, pakai tombol arah.</p>
+  </div>
+
+  <div class="view scroll" id="v-more" hidden>
+    <h2>Buka di TV</h2>
+    <div class="list">
+      <button data-c="gcctv"><svg viewBox="0 0 24 24"><path d="M3 7l14-3 2 7-14 3zM8 14v5H3M19 8l2 .5"/></svg><span>CCTV</span></button>
+      <button data-c="ginputs"><svg viewBox="0 0 24 24"><path d="M3 8h18v6l-2 3H5l-2-3zM8 11h8"/></svg><span>Input HDMI</span></button>
+      <button data-c="gaudio"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/></svg><span>Audio</span></button>
+      <button data-c="gsettings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Pengaturan NanOS</span></button>
+      <button data-c="gandroid"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg><span>Pengaturan TV</span></button>
+    </div>
+    <h2 id="sleeps">Timer tidur</h2>
+    <div class="chips" id="sleep" role="group" aria-labelledby="sleeps">
+      <button data-z="0">Mati</button><button data-z="15">15 mnt</button><button data-z="30">30 mnt</button><button data-z="60">1 jam</button><button data-z="120">2 jam</button>
+    </div>
+    <h2>Remote ini</h2>
+    <div class="list">
+      <button id="again"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg><span>Muat ulang daftar aplikasi</span></button>
+      <button id="leave"><svg viewBox="0 0 24 24"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg><span>Putuskan sambungan</span></button>
+    </div>
+  </div>
+
+  <div class="slide">
+    <button data-k="13" id="mute" aria-label="Bisukan"><svg viewBox="0 0 24 24"><path id="mutes" d="M4 9.5v5h4l5 4v-13l-5 4zM17 9a4 4 0 0 1 0 6"/></svg></button>
+    <button data-k="12" data-hold aria-label="Volume turun"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+    <input type="range" id="volume" min="0" max="100" value="0" aria-label="Volume">
+    <button data-k="11" data-hold aria-label="Volume naik"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+    <output id="level"></output>
+  </div>
+  <nav aria-label="Bagian remote">
+    <button data-v="remote" aria-current="page"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="4"/><path d="M12 7.5h.01M12 12h.01"/></svg>Remote</button>
+    <button data-v="apps"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Aplikasi</button>
+    <button data-v="type"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></svg>Ketik</button>
+    <button data-v="more"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.2"/></svg>Lainnya</button>
+  </nav>
 </section>
 </main>
 <script>
 'use strict';
 const id = n => '6e616e6f-730' + n + '-4b1d-9c52-0a5e7d3f1c00';
-const SERVICE = id(0), KEYS = id(1), ENTRY = id(2);
+const SERVICE = id(0), KEYS = id(1), ENTRY = id(2), PIECE = 480;
 const $ = s => document.getElementById(s);
+const all = s => [...document.querySelectorAll(s)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
-let device, keys, entry, chain = Promise.resolve(), busy = 0, joining = false;
+const text = b => new TextDecoder().decode(b);
+let device, keys, entry, joining = false, modern = false, tv = {}, view = 'remote', lastKey = 0;
 
 const store = {
-  get() { try { return localStorage.getItem('nanos-key'); } catch { return null; } },
-  set(v) { try { v ? localStorage.setItem('nanos-key', v) : localStorage.removeItem('nanos-key'); } catch {} }
+  get(k) { try { return localStorage.getItem('nanos-' + k); } catch { return null; } },
+  set(k, v) { try { v ? localStorage.setItem('nanos-' + k, v) : localStorage.removeItem('nanos-' + k); } catch {} }
 };
 
-function say(text, bad) { $('say').textContent = text; $('say').className = bad ? 'bad' : ''; }
-
+function say(t, bad) { $('say').textContent = t; $('say').className = bad ? 'bad' : ''; }
 function show(what) {
   $('remote').hidden = what !== 'remote';
   $('join').hidden = what === 'remote';
@@ -94,37 +231,81 @@ function show(what) {
   $('go').hidden = what === 'code';
 }
 
-async function ask(text) {
-  const bytes = new TextEncoder().encode(text);
-  await (entry.writeValueWithResponse ? entry.writeValueWithResponse(bytes) : entry.writeValue(bytes));
-  return new TextDecoder().decode(await entry.readValue());
+// ---- one line to the TV: one thing at a time, buttons first ----
+
+const urgent = [], later = [];
+let working = false;
+async function work() {
+  if (working) return;
+  working = true;
+  for (let job; (job = urgent.shift() || later.shift());) {
+    try { job.done(await job.run()); } catch (e) { job.fail(e); }
+  }
+  working = false;
+}
+function queue(run, low) {
+  return new Promise((done, fail) => { (low ? later : urgent).push({run, done, fail}); work(); });
+}
+function drop() { for (const q of [urgent, later]) for (const j of q.splice(0)) j.fail(new Error('putus')); }
+
+function ask(t, low) {
+  return queue(async () => {
+    const bytes = new TextEncoder().encode(t), to = entry;
+    await (to.writeValueWithResponse ? to.writeValueWithResponse(bytes) : to.writeValue(bytes));
+    const v = await to.readValue();
+    return new Uint8Array(v.buffer, v.byteOffset, v.byteLength).slice();
+  }, low);
+}
+async function long(command, tail, low) {
+  const parts = [];
+  for (let from = 0; ; from += PIECE) {
+    const b = await ask(command + from + tail, low);
+    parts.push(b);
+    if (b.length < PIECE) break;
+  }
+  return new Uint8Array(await new Blob(parts).arrayBuffer());
+}
+// A held button never queues up behind a slow line: repeats are skipped while something is still on its way.
+function press(key, repeat) {
+  if (!keys || (repeat && urgent.length)) return;
+  lastKey = Date.now();
+  const to = keys, value = Uint8Array.of(key);
+  queue(() => to.writeValueWithoutResponse ? to.writeValueWithoutResponse(value) : to.writeValue(value)).catch(() => {});
+}
+function tell(command) {
+  lastKey = Date.now();
+  return ask(command).then(text).catch(() => '');
 }
 
+// ---- getting in ----
+
 async function open() {
+  drop();
   const server = await device.gatt.connect();
   const service = await server.getPrimaryService(SERVICE);
   keys = await service.getCharacteristic(KEYS);
   entry = await service.getCharacteristic(ENTRY);
-  const key = store.get();
-  if (key && (await ask('T' + key))[0] === 'K') { ready(); return; }
-  store.set(null);
+  const key = store.get('key');
+  if (key && text(await ask('T' + key))[0] === 'K') { await ready(); return; }
+  store.set('key', null);
   show('code');
   say('Masukkan kode dari TV: Pengaturan, Remote dan perangkat, Kode sambung.');
   $('code').focus();
 }
 
-function ready() {
-  chain = Promise.resolve(); busy = 0;
-  $('link').textContent = 'Tersambung';
+async function ready() {
+  modern = text(await ask('v'))[0] === 'V';
+  // An older NanOS takes that question for a wrong key.
+  if (!modern) await ask('T' + store.get('key'));
+  $('link').textContent = modern ? 'Tersambung' : 'Perbarui NanOS di TV untuk fitur lengkap';
+  document.querySelector('nav').hidden = !modern;
+  if (!modern) turn('remote');
   show('remote');
+  if (modern) { look(); loadApps(); }
 }
 
 async function join() {
   if (joining) return;
-  if (!navigator.bluetooth) {
-    say('Browser ini tidak bisa memakai Bluetooth. Buka halaman ini di aplikasi Bluefy.', true);
-    return;
-  }
   joining = true; $('go').disabled = true;
   try {
     if (!device) {
@@ -140,13 +321,32 @@ async function join() {
   } finally { joining = false; $('go').disabled = false; }
 }
 
+/** Where the browser remembers the TV, no tap is needed. */
+async function rejoin() {
+  if (!store.get('key') || !navigator.bluetooth.getDevices) return;
+  try {
+    const known = await navigator.bluetooth.getDevices();
+    if (!known.length || joining || device) return;
+    joining = true; $('go').disabled = true;
+    device = known[known.length - 1];
+    device.addEventListener('gattserverdisconnected', lost);
+    say('Menyambungkan…');
+    await Promise.race([open(), wait(8000).then(() => { throw new Error('lama'); })]);
+  } catch {
+    device = null;
+    show('join');
+    say('Dekatkan iPhone ke TV, lalu sambungkan.');
+  } finally { joining = false; $('go').disabled = false; }
+}
+
 async function lost() {
   release();
   keys = entry = null;
-  if (joining) return;
+  drop();
+  if (joining || !device) return;
   joining = true;
   $('link').textContent = 'Menyambungkan lagi…';
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 5; i++) {
     try { await open(); joining = false; return; } catch { await wait(500 * (i + 1)); }
   }
   joining = false;
@@ -160,20 +360,82 @@ $('pair').onsubmit = async e => {
   const code = $('code').value.replace(/\D/g, '');
   if (code.length !== 6) { say('Kodenya enam angka.', true); return; }
   try {
-    const answer = await ask('C' + code);
-    if (answer[0] === 'K') { store.set(answer.slice(1)); $('code').value = ''; $('code').blur(); ready(); }
+    const answer = text(await ask('C' + code));
+    if (answer[0] === 'K') { store.set('key', answer.slice(1)); $('code').value = ''; $('code').blur(); await ready(); }
     else say(answer[0] === 'W' ? 'Terlalu banyak salah. Tunggu satu menit, lalu pakai kode baru di TV.' : 'Kodenya salah.', true);
   } catch { say('TV tidak menjawab. Coba lagi.', true); }
 };
+$('leave').onclick = () => {
+  const d = device;
+  device = null; keys = entry = null;
+  drop();
+  if (d) d.gatt.disconnect();
+  show('join');
+  say('Sambungan diputus.');
+};
 
-// A held button never queues up behind a slow link: repeats are skipped while a press is still on its way.
-function send(key, repeat) {
-  if (!keys || (repeat && busy)) return;
-  const to = keys, value = Uint8Array.of(key);
-  busy++;
-  chain = chain.then(() => to.writeValueWithoutResponse ? to.writeValueWithoutResponse(value) : to.writeValue(value))
-    .catch(() => {}).then(() => { busy = Math.max(0, busy - 1); });
+// ---- what the TV is doing ----
+
+const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+let dragging = null, seenAt = 0;
+function slider(el, v) { el.value = v; el.style.setProperty('--at', v / el.max * 100 + '%'); }
+
+async function look() {
+  if (!entry || !modern || document.hidden) return;
+  try {
+    const s = JSON.parse(text(await ask('s', true)));
+    seenAt = Date.now();
+    tv = s;
+    draw();
+  } catch {}
 }
+function draw() {
+  if (!modern) return;
+  $('link').textContent = tv.on === false ? 'TV mati. Tekan daya untuk menyalakan.' : tv.z ? 'TV tidur ' + tv.z + ' menit lagi' : 'Tersambung';
+  // The song's row would push the buttons away while typing.
+  $('song').hidden = !tv.t || view === 'type';
+  if (tv.t) {
+    $('title').textContent = tv.t;
+    $('artist').textContent = tv.a || '';
+    $('seek').hidden = !(tv.len > 0);
+    document.querySelector('.times').hidden = !(tv.len > 0);
+    $('len').textContent = tv.len ? clock(tv.len) : '';
+  }
+  $('play').innerHTML = tv.p ? '<path d="M8 5v14M16 5v14"/>' : '<path d="M7 5v14l11-7z"/>';
+  if (dragging !== 'volume') { slider($('volume'), tv.v || 0); $('level').textContent = tv.m ? '0' : tv.v; }
+  $('mute').setAttribute('aria-pressed', !!tv.m);
+  $('mutes').setAttribute('d', tv.m ? 'M4 9.5v5h4l5 4v-13l-5 4zM17 9.5l4 5M21 9.5l-4 5' : 'M4 9.5v5h4l5 4v-13l-5 4zM17 9a4 4 0 0 1 0 6');
+  all('#sleep button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.z === (tv.z ? store.get('sleep') || '' : '0'))));
+  field(tv.e);
+  songTime();
+}
+function songTime() {
+  if (!tv.t || !(tv.len > 0) || dragging === 'seek') return;
+  const at = Math.min(tv.len, tv.at + (tv.p ? (Date.now() - seenAt) / 1000 : 0));
+  $('seek').max = tv.len;
+  slider($('seek'), at);
+  $('now').textContent = clock(at);
+}
+setInterval(songTime, 500);
+setInterval(() => { if (Date.now() - lastKey > 700 && !later.length) look(); }, 2000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) release(); else look(); });
+
+let sending = 0;
+$('volume').oninput = () => {
+  dragging = 'volume';
+  slider($('volume'), $('volume').value);
+  $('level').textContent = $('volume').value;
+  if (sending) return;
+  sending = setTimeout(() => { sending = 0; tell('l' + $('volume').value); }, 120);
+};
+$('volume').onchange = () => { clearTimeout(sending); sending = 0; tell('l' + $('volume').value).then(() => { dragging = null; look(); }); };
+$('seek').oninput = () => { dragging = 'seek'; slider($('seek'), $('seek').value); $('now').textContent = clock($('seek').value); };
+$('seek').onchange = () => {
+  const s = +$('seek').value;
+  tell('k' + Math.round(s * 1000)).then(async () => { tv.at = s; seenAt = Date.now(); await wait(500); dragging = null; look(); });
+};
+
+// ---- buttons ----
 
 let held, timer;
 function release() {
@@ -181,24 +443,167 @@ function release() {
   if (held) held.classList.remove('on');
   held = null;
 }
+function command(c) { if (modern) tell(c).then(() => wait(500)).then(look); }
+
 $('remote').addEventListener('pointerdown', e => {
   const b = e.target.closest('[data-k]');
   if (!b) return;
-  e.preventDefault();
   release();
   held = b; b.classList.add('on');
   const key = +b.dataset.k;
-  send(key);
+  press(key);
   if ('hold' in b.dataset) {
-    const again = () => { send(key, true); timer = setTimeout(again, 120); };
+    const again = () => { press(key, true); timer = setTimeout(again, 120); };
     timer = setTimeout(again, 420);
-  }
+  } else if (key >= 8) setTimeout(look, 600);
 });
 for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, release);
-document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
 document.addEventListener('contextmenu', e => e.preventDefault());
-// Screen readers and keyboards click without a pointer.
-$('remote').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b && e.detail === 0) send(+b.dataset.k); });
+$('remote').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  // Screen readers and keyboards click without a pointer.
+  if (b.dataset.k && e.detail === 0) press(+b.dataset.k);
+  if (b.dataset.c) command(b.dataset.c);
+  if (b.dataset.v) turn(b.dataset.v);
+  if (b.dataset.z) { store.set('sleep', b.dataset.z); command('z' + b.dataset.z); }
+});
+
+/** OK on release; held, it opens the menu of the app that is chosen on the home screen. */
+function tapOrHold(el, moved) {
+  let down = null, menu;
+  const end = ok => { clearTimeout(menu); el.classList.remove('on'); if (down && ok && !down.used) press(5); down = null; };
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    el.classList.add('on');
+    down = {x: e.clientX, y: e.clientY, used: false};
+    menu = setTimeout(() => { if (down && !down.used) { down.used = true; if (modern) tell('gmenu'); } }, 550);
+  });
+  el.addEventListener('pointermove', e => { if (down && moved) moved(e, down); });
+  el.addEventListener('pointerup', () => end(true));
+  el.addEventListener('pointercancel', () => end(false));
+  el.addEventListener('click', e => { if (e.detail === 0) press(5); });
+}
+tapOrHold($('ok'));
+tapOrHold($('touch'), (e, d) => {
+  const x = e.clientX - d.x, y = e.clientY - d.y, wide = Math.abs(x) > Math.abs(y);
+  if (Math.max(Math.abs(x), Math.abs(y)) < 46) return;
+  d.used = true; d.x = e.clientX; d.y = e.clientY;
+  press(wide ? (x > 0 ? 4 : 3) : (y > 0 ? 2 : 1));
+});
+function pad(touch) {
+  $('pad').hidden = touch; $('touch').hidden = !touch;
+  $('swap').setAttribute('aria-label', touch ? 'Ganti ke tombol arah' : 'Ganti ke touchpad');
+  store.set('touch', touch ? '1' : null);
+}
+$('swap').onclick = () => pad($('touch').hidden);
+pad(store.get('touch') === '1');
+
+function turn(v) {
+  view = v;
+  for (const n of ['remote', 'apps', 'type', 'more']) $('v-' + n).hidden = n !== v;
+  all('nav button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  if (v !== 'type') $('text').blur();
+  draw();
+}
+
+// ---- apps ----
+
+function tiles(list) {
+  $('noapps').hidden = list.length > 0;
+  $('apps').replaceChildren(...list.map(([key, name]) => {
+    const b = document.createElement('button'), i = document.createElement('i'), s = document.createElement('span');
+    const pic = store.get('pic-' + key);
+    if (pic) i.style.backgroundImage = 'url(' + pic + ')'; else i.textContent = name.slice(0, 1).toUpperCase();
+    s.textContent = name;
+    b.append(i, s);
+    b.onclick = () => command('o' + key);
+    b.dataset.app = key;
+    return b;
+  }));
+}
+const listed = s => (s || '').split('\n').filter(Boolean).map(l => l.split('\t'));
+async function loadApps() {
+  tiles(listed(store.get('apps')));
+  try {
+    const raw = text(await long('a', '', true)), list = listed(raw);
+    if (!list.length) { $('noapps').textContent = 'Buka Home NanOS di TV sekali, lalu muat ulang daftar ini.'; return; }
+    if (raw !== store.get('apps')) { store.set('apps', raw); tiles(list); }
+    for (const [key] of list) {
+      if (store.get('pic-' + key)) continue;
+      const b = await long('i', ':' + key, true);
+      if (!b.length) continue;
+      const pic = 'data:image/webp;base64,' + btoa(String.fromCharCode(...b));
+      store.set('pic-' + key, pic);
+      const i = all('#apps button').find(x => x.dataset.app === key)?.firstChild;
+      if (i) { i.textContent = ''; i.style.backgroundImage = 'url(' + pic + ')'; }
+    }
+  } catch {}
+}
+$('again').onclick = () => {
+  for (const [key] of listed(store.get('apps'))) store.set('pic-' + key, null);
+  store.set('apps', null);
+  turn('apps');
+  loadApps();
+};
+
+// ---- typing: the TV gets what changed since the last time ----
+
+let sent = '', typing, busy = false;
+function field(state) {
+  const f = $('field');
+  f.classList.toggle('bad', state === 2);
+  f.textContent = state === 2 ? 'Ini kolom kata sandi. Demi keamanan, ketik langsung di TV.'
+    : state === 1 ? 'Kolom teks di TV siap.' : 'Buka kolom teks di TV, lalu ketik di sini.';
+  // Another field starts empty as far as this page knows.
+  if (!state && sent && !busy) { sent = ''; $('text').value = ''; }
+}
+async function sync() {
+  if (busy) return;
+  busy = true;
+  try {
+    while ($('text').value !== sent) {
+      const want = $('text').value;
+      let same = 0;
+      while (same < want.length && same < sent.length && want[same] === sent[same]) same++;
+      // Never through the middle of an emoji.
+      if (same && /[\ud800-\udbff]/.test(want[same - 1])) same--;
+      const more = [...want.slice(same)].slice(0, 30).join('');
+      const answer = await tell('x' + (sent.length - same) + ':' + more);
+      if (answer !== 'OK') { field(answer === 'P' ? 2 : 0); break; }
+      sent = want.slice(0, same) + more;
+    }
+  } finally { busy = false; }
+}
+$('text').oninput = () => { clearTimeout(typing); typing = setTimeout(sync, 120); };
+$('text').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('enter').click(); } };
+$('erase').onclick = () => {
+  if ($('text').value) { $('text').value = [...$('text').value].slice(0, -1).join(''); sync(); }
+  else tell('x1:').then(a => { if (a !== 'OK') field(a === 'P' ? 2 : 0); });
+};
+$('clear').onclick = () => { $('text').value = ''; sync(); };
+$('enter').onclick = async () => {
+  clearTimeout(typing);
+  await sync();
+  const a = await tell('e');
+  if (a === 'N') { field(0); return; }
+  sent = ''; $('text').value = '';
+};
+
+// ---- as an app: iOS gives Bluetooth to Bluefy only, so the icon on the home screen leads there ----
+
+const here = location.origin + location.pathname, app = navigator.standalone === true || matchMedia('(display-mode:standalone)').matches;
+if (!navigator.bluetooth) {
+  $('go').hidden = true;
+  $('bluefy').hidden = $('copy').hidden = false;
+  $('bluefy').href = 'bluefy://open?url=' + encodeURIComponent(here);
+  if (app) { say('Remote dibuka di Bluefy.'); location.href = $('bluefy').href; }
+  else { say('Pasang remote ini di layar utama iPhone, atau buka langsung di Bluefy.'); $('steps').hidden = false; }
+  $('copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(here); say('Alamat disalin. Tempel di Bluefy.'); } catch { say(here); }
+  };
+} else rejoin();
 </script>
 </body>
 </html>
