@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#15100d">
+<meta name="theme-color" content="#100f0e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NanOS">
@@ -13,102 +13,150 @@
 <link rel="icon" href="icon-192.png">
 <title>Remote NanOS</title>
 <style>
-:root{--bg:#15100d;--low:#231b17;--mid:#30261f;--high:#4a3a30;--text:#f7f1ec;--soft:#bcaea4;--warm:#f2b48a;--ink:#2a170e;--bad:#ffb4a4}
+/* Warm greys, one accent taken from the remote in the logo. Accent only on OK, the volume, the link dots and a chosen timer. */
+:root{--bg:#100f0e;--low:#1b1a18;--mid:#282623;--high:#3b3834;--line:rgba(242,237,230,.08);--text:#f2ede6;--soft:#aea89f;--warm:#f2b48a;--ink:#2a170e;--bad:#ffb4a4;--ease:cubic-bezier(.23,1,.32,1)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{background:var(--bg);color:var(--text);font:16px/1.35 -apple-system,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;caret-color:var(--warm)}
 [hidden]{display:none!important}
 main{height:100vh;height:100dvh;max-width:460px;margin:auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 button,.link{font:inherit;color:inherit;border:0;background:var(--mid);cursor:pointer;touch-action:manipulation;text-decoration:none}
-button:focus-visible,input:focus-visible,.link:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+button:focus-visible,input:focus-visible,.link:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
 button.on,button:active{background:var(--high)}
-svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;flex:none}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;flex:none}
 
-#join{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:24px;overflow:auto}
-#join img{width:76px;height:76px;border-radius:18px}
-#join h1{font-size:28px;line-height:1.2;font-weight:650}
-#join p,#join li{color:var(--soft)}
-#join ol{padding-left:22px;display:grid;gap:8px}
+#join{flex:1;display:flex;flex-direction:column;gap:12px;padding:32px 24px 24px;overflow:auto}
+#join .mark{width:min(56%,30vh);height:auto;aspect-ratio:1;margin:auto 0 20px -4px;stroke:none}
+#join h1{font-size:32px;line-height:1.15;font-weight:600;letter-spacing:-.01em}
+#join p,#join li{color:var(--soft);text-wrap:pretty}
+#join ol{padding-left:20px;display:grid;gap:8px;margin-bottom:12px}
+#say{margin-bottom:12px;min-height:44px}
 #say.bad{color:var(--bad)}
-.main{background:var(--warm);color:var(--ink);border-radius:14px;padding:15px;font-weight:600;width:100%;text-align:center;display:block}
+.main{background:var(--warm);color:var(--ink);border-radius:16px;min-height:56px;padding:16px;font-weight:600;width:100%;text-align:center;display:block}
 .main:active{background:#ffcba8}
 .main:disabled{opacity:.5}
-.plain{background:none;color:var(--soft);padding:12px;width:100%}
-input[type=text]{width:100%;background:var(--low);border:0;border-radius:14px;padding:14px 16px;color:inherit;font:18px/1.3 -apple-system,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
-#code{font-weight:600;font-size:28px;letter-spacing:.2em;text-align:center}
+.plain{background:none;color:var(--soft);min-height:48px;padding:12px;width:100%}
+input[type=text]{width:100%;background:var(--low);border:1px solid var(--line);border-radius:16px;padding:16px;color:inherit;font:18px/1.3 -apple-system,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
+input::placeholder{color:#8d877e}
+#code{font-weight:500;font-size:32px;letter-spacing:.24em;text-indent:.24em;text-align:center;font-variant-numeric:tabular-nums}
 form{display:grid;gap:12px}
 
 #remote{flex:1;min-height:0;display:flex;flex-direction:column}
 #remote button{position:relative;overflow:hidden}
 .buzz{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:1}
 .still .buzz{display:none}
+.round{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none}
 .bar{display:flex;align-items:center;gap:12px;padding:8px 20px}
-.bar button{width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
 #link{flex:1;text-align:center;color:var(--soft);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#song{padding:4px 20px 0}
-#song b,#song span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#song b{font-weight:600}
-#song span{color:var(--soft);font-size:14px}
-.view{flex:1;min-height:0;padding:12px 20px;overflow:hidden}
-.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+/* The two small holes of the remote in the logo: both lit while the TV is there and on. */
+#link::before{content:"";display:inline-block;width:16px;height:6px;margin-right:8px;vertical-align:.1em;background:radial-gradient(circle 3px at 3px 3px,var(--a,var(--warm)) 92%,transparent) no-repeat,radial-gradient(circle 3px at 13px 3px,var(--b,var(--warm)) 92%,transparent) no-repeat}
+#link[data-is=off]{--a:var(--high);--b:var(--high)}
+#link[data-is=wait]{--b:var(--high)}
+.view{flex:1;min-height:0;padding:8px 20px 12px;overflow:hidden}
+.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:24px;-webkit-mask:linear-gradient(#000 calc(100% - 24px),transparent);mask:linear-gradient(#000 calc(100% - 24px),transparent)}
 
-#v-remote{display:flex;flex-direction:column;gap:14px}
-#hold{flex:1;min-height:0;display:grid;place-items:center;container-type:size}
-#pad{position:relative;width:min(100cqw,100cqh,320px);aspect-ratio:1;border-radius:50%;background:var(--low);overflow:hidden;touch-action:none}
-#remote #pad button{position:absolute;background:none;display:grid;place-items:center;touch-action:none}
-#pad .d.on{color:var(--warm)}
-#u,#n{left:25%;width:50%;height:30%}#u{top:0}#n{bottom:0}
-#l,#r{top:25%;height:50%;width:30%}#l{left:0}#r{right:0}
-#pad #ok{inset:30%;border-radius:50%;background:var(--mid);font-weight:600;font-size:18px}
-#pad #ok.on{background:var(--warm);color:var(--ink)}
-#touch{position:relative;overflow:hidden;width:100%;height:100%;border-radius:28px;background:var(--low);display:grid;place-items:center;text-align:center;color:var(--soft);font-size:15px;touch-action:none;padding:20px}
+#v-remote{display:flex;flex-direction:column;gap:12px}
+#hold{position:relative;flex:1;min-height:0;display:grid;place-items:center;container-type:size}
+#hold>.round{position:absolute;bottom:0;background:var(--low)}
+#hold>.round:active{background:var(--high)}
+#hold>[data-c]{left:0}#swap{right:0}
+#pad{position:relative;width:min(100cqw,100cqh,324px);aspect-ratio:1;border-radius:50%;background:linear-gradient(#2c2a27,#1d1c1a);box-shadow:inset 0 1px 0 rgba(242,237,230,.12),inset 0 0 0 1px rgba(242,237,230,.04),0 12px 24px -8px rgba(0,0,0,.6);overflow:hidden;touch-action:none}
+/* Each arrow owns a full quarter, so there is no dead spot between them. */
+#remote #pad .d{position:absolute;background:none;display:grid;justify-items:center;align-items:center;touch-action:none;outline:0}
+#remote #pad .d.on,#remote #pad .d:focus-visible{background:rgba(242,237,230,.1)}
+#pad .d svg{width:28px;height:28px}
+#pad .d:focus-visible svg{color:var(--warm)}
+#u,#n{left:0;width:100%;height:50%}#l,#r{top:0;height:100%;width:50%}
+#u{top:0;clip-path:polygon(0 0,100% 0,50% 100%)}#n{bottom:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+#l{left:0;clip-path:polygon(0 0,100% 50%,0 100%)}#r{right:0;clip-path:polygon(100% 0,100% 100%,0 50%)}
+#remote #pad #u{align-items:start;padding-top:9%}#remote #pad #n{align-items:end;padding-bottom:9%}
+#remote #pad #l{justify-items:start;padding-left:9%}#remote #pad #r{justify-items:end;padding-right:9%}
+#remote #pad #ok{position:absolute;inset:30%;border-radius:50%;display:grid;place-items:center;touch-action:none;background:linear-gradient(#f7c19c,#eba97d);color:var(--ink);font-weight:600;font-size:20px;box-shadow:0 0 0 6px var(--bg),inset 0 1px 0 rgba(255,255,255,.4)}
+#remote #pad #ok.on{background:#dd9a6d}
+#remote #pad #ok:focus-visible{outline:2px solid var(--text);outline-offset:-6px}
+#touch{position:relative;overflow:hidden;width:100%;height:calc(100% - 60px);align-self:start;border-radius:28px;background:linear-gradient(#242220,#1b1a18);box-shadow:inset 0 1px 0 rgba(242,237,230,.1);display:grid;place-items:center;text-align:center;text-wrap:balance;color:var(--soft);font-size:15px;touch-action:none;padding:24px}
 #touch.on{background:var(--mid)}
-.row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
-.row button{height:54px;border-radius:18px;display:grid;place-items:center;touch-action:none}
-.row small{font-size:12px;font-weight:600}
-.slide{display:flex;align-items:center;gap:14px;padding:6px 20px 10px}
-.slide svg{color:var(--soft)}
-.slide button{background:none;display:grid;place-items:center;width:44px;height:44px;margin:0 -9px}
-.slide output{min-width:28px;text-align:right;font-variant-numeric:tabular-nums;color:var(--soft);font-size:15px}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:none;margin:0;--at:0%}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--warm),var(--warm)) 0/var(--at) 100% no-repeat var(--mid)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--text)}
-#seek::-webkit-slider-thumb{width:14px;height:14px;margin-top:-4px}
-#seek{height:26px}
-.times{display:flex;justify-content:space-between;color:var(--soft);font-size:12px;font-variant-numeric:tabular-nums;margin-top:-4px}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px}
+.row button{height:56px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:500}
+#panel{background:var(--low);border-radius:24px;padding:8px}
+#song{padding:4px 8px 0}
+#song p{display:flex;gap:8px;font-size:15px;white-space:nowrap}
+#song b,#artist{overflow:hidden;text-overflow:ellipsis}
+#song b{font-weight:500;flex:0 1 auto;max-width:68%}
+#artist{color:var(--soft);flex:1 1 0;min-width:0}
+.times{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:12px;font-variant-numeric:tabular-nums}
+.media{display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr 1fr;gap:8px}
+.media button{height:48px;border-radius:16px;display:grid;place-items:center;background:none;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.media button:nth-child(3){background:var(--mid)}
+.media button.on,.media button:active{background:var(--high)}
+.media svg{fill:currentColor}
+.slide{display:flex;align-items:center;gap:8px;padding:0 20px 12px}
+.slide .round,.level{height:52px}
+.slide .round{width:52px;background:var(--low)}
+.slide .round[aria-pressed=true]{color:var(--warm)}
+.level{flex:1;min-width:0;display:flex;align-items:center;background:var(--low);border-radius:26px}
+.level button{width:52px;height:52px;border-radius:50%;background:none;display:grid;place-items:center;flex:none}
+.slide button.on,.slide button:active{background:var(--high)}
+.slide output{min-width:32px;text-align:right;font-variant-numeric:tabular-nums;font-size:15px;font-weight:500}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;width:100%;min-width:0;height:44px;background:none;margin:0;--at:0%;--fill:var(--warm)}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(var(--fill),var(--fill)) 0/var(--at) 100% no-repeat var(--high)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:var(--text)}
+#seek{height:32px;--fill:var(--text)}
+#seek::-webkit-slider-runnable-track{height:4px}
+#seek::-webkit-slider-thumb{width:12px;height:12px;margin-top:-4px}
 
-#apps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px;padding-bottom:12px}
-#apps button{background:none;padding:0;font-size:13px;color:var(--soft);min-width:0}
-#apps i{display:grid;place-items:center;aspect-ratio:5/3;border-radius:12px;background:var(--mid) center/cover;margin-bottom:6px;font-style:normal;font-size:22px;font-weight:600;color:var(--text)}
+#apps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px}
+#apps button{background:none;padding:0;font-size:13px;color:var(--soft);min-width:0;border-radius:14px}
+#apps i{display:grid;place-items:center;aspect-ratio:5/3;border-radius:14px;background:var(--mid) center/cover;margin-bottom:8px;font-style:normal;font-size:22px;font-weight:500;color:var(--text)}
 #apps button:active i{opacity:.6}
 #apps span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-#v-type{display:flex;flex-direction:column;gap:14px}
-.note{color:var(--soft);font-size:15px}
+#v-type{display:flex;flex-direction:column;gap:12px}
+#v-type .row{grid-auto-columns:auto;grid-template-columns:1fr 1.2fr 1.4fr}
+#enter{background:var(--text);color:var(--bg)}
+#enter:active{background:#cfc9c0}
+.note{color:var(--soft);font-size:15px;text-wrap:pretty}
 .note.bad{color:var(--bad)}
-h2{font-size:15px;font-weight:600;color:var(--soft);margin:18px 0 8px}
+.row+.note{margin-top:8px}
+h2{font-size:15px;font-weight:500;color:var(--soft);margin:24px 0 8px}
 h2:first-child{margin-top:0}
-.list{border-radius:16px;overflow:hidden;background:var(--low)}
-.list button{width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;background:none;text-align:left;min-height:54px}
-.list button+button{border-top:1px solid var(--mid)}
+.list{border-radius:20px;overflow:hidden;background:var(--low)}
+.list button{width:100%;display:flex;align-items:center;gap:16px;padding:0 16px;background:none;text-align:left;height:52px}
+.list button+button::before{content:"";position:absolute;top:0;left:56px;right:0;height:1px;background:var(--line)}
 .list button:active{background:var(--mid)}
+.list button:focus-visible{outline-offset:-3px;border-radius:20px}
+.list svg{color:var(--soft)}
 .list span{flex:1}
-.list em{font-style:normal;color:var(--soft)}
-.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.chips button{height:46px;border-radius:14px;font-size:15px}
-.chips button[aria-pressed=true]{background:var(--warm);color:var(--ink);font-weight:600}
+.list em{width:48px;height:28px;border-radius:14px;background:var(--high);position:relative;transition:background-color .16s var(--ease)}
+.list em::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--text);transition:transform .16s var(--ease)}
+[aria-checked=true] em{background:#a96f4a}
+[aria-checked=true] em::after{transform:translateX(20px)}
+#leave,#leave svg{color:var(--bad)}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);background:var(--low);border-radius:20px;padding:4px}
+.chips button{height:44px;border-radius:16px;font-size:15px;background:none;padding:0}
+.chips button[aria-pressed=true]{background:var(--warm);color:var(--ink);font-weight:500}
 
-nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--mid);padding:4px 8px}
-nav button{background:none!important;color:var(--soft);display:grid;justify-items:center;gap:2px;padding:7px 0;font-size:12px}
-nav button[aria-current=page]{color:var(--warm)}
-@media (max-height:600px){.row button{height:46px}.bar{padding:4px 20px}.bar button{width:42px;height:42px}#v-remote{gap:9px}.view{padding:8px 20px}.slide{padding-bottom:4px}nav button{padding:4px 0}}
-@media (prefers-reduced-motion:no-preference){button{transition:background-color .12s ease-out}}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding:4px 12px}
+nav button{background:none!important;color:var(--soft);display:grid;justify-items:center;gap:2px;padding:4px 0;font-size:12px}
+nav svg{box-sizing:content-box;padding:4px 16px;border-radius:16px}
+nav button[aria-current=page]{color:var(--text)}
+nav button[aria-current=page] svg{background:var(--mid)}
+nav button:active svg{background:var(--high)}
+@media (max-height:640px){.bar{padding:4px 20px}.view{padding:4px 20px 8px}#v-remote{gap:8px}.row button{height:48px;border-radius:16px}.media button{height:44px}.slide{padding-bottom:4px}#seek{height:24px}.round{width:44px;height:44px}#pad .d svg{width:24px;height:24px}#remote #pad #ok{box-shadow:0 0 0 4px var(--bg),inset 0 1px 0 rgba(255,255,255,.4)}nav{padding:0 12px}}
+@media (prefers-reduced-motion:no-preference){
+button{transition:background-color .12s var(--ease)}
+/* The dial dips towards the finger, like the ring of a real remote. */
+#pad{transition:transform .16s var(--ease)}
+#pad:has(#u.on){transform:perspective(600px) rotateX(5deg)}#pad:has(#n.on){transform:perspective(600px) rotateX(-5deg)}
+#pad:has(#l.on){transform:perspective(600px) rotateY(-5deg)}#pad:has(#r.on){transform:perspective(600px) rotateY(5deg)}
+#ok{transition:transform .12s var(--ease)}#ok.on{transform:scale(.96)}
+}
 </style>
 </head>
 <body>
 <main>
 <section id="join">
-  <img src="icon-180.png" alt="">
+  <svg class="mark" viewBox="8 7 33 34" aria-hidden="true"><path d="M11.5 10H16.1A2 2 0 0 1 18.1 12V36A2 2 0 0 1 16.1 38H11.5A2 2 0 0 1 9.5 36V12A2 2 0 0 1 11.5 10ZM31.9 10H36.5A2 2 0 0 1 38.5 12V36A2 2 0 0 1 36.5 38H31.9A2 2 0 0 1 29.9 36V12A2 2 0 0 1 31.9 10Z" fill="#FFFFFF"/><g transform="rotate(-41.6 24 24)"><path d="M17.60 8.60A6.40 6.40 0 0 1 30.40 8.60V39.40A6.40 6.40 0 0 1 17.60 39.40Z" fill="#100f0e"/><path d="M19.30 8.60A4.70 4.70 0 0 1 28.70 8.60V39.40A4.70 4.70 0 0 1 19.30 39.40Z" fill="#F2B48A"/><path d="M21.27 9.73A2.73 2.73 0 1 0 26.73 9.73A2.73 2.73 0 1 0 21.27 9.73ZM22.78 16.87A1.22 1.22 0 1 0 25.22 16.87A1.22 1.22 0 1 0 22.78 16.87ZM22.78 21.10A1.22 1.22 0 1 0 25.22 21.10A1.22 1.22 0 1 0 22.78 21.10Z" fill="#100f0e"/></g></svg>
   <h1>Remote NanOS</h1>
   <p id="say" role="status">Dekatkan iPhone ke TV, lalu sambungkan.</p>
   <ol id="steps" hidden>
@@ -127,14 +175,9 @@ nav button[aria-current=page]{color:var(--warm)}
 
 <section id="remote" hidden>
   <div class="bar">
-    <button data-k="14" aria-label="Daya"><svg viewBox="0 0 24 24"><path d="M12 3v8M6.5 6.5a8 8 0 1 0 11 0"/></svg></button>
+    <button class="round" data-k="14" aria-label="Daya"><svg viewBox="0 0 24 24"><path d="M12 3v8M6.5 6.5a8 8 0 1 0 11 0"/></svg></button>
     <span id="link" role="status">Tersambung</span>
-    <button data-c="gsearch" aria-label="Cari di TV"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
-  </div>
-  <div id="song" hidden>
-    <b id="title"></b><span id="artist"></span>
-    <input type="range" id="seek" min="0" max="100" value="0" aria-label="Posisi lagu">
-    <div class="times"><span id="now"></span><span id="len"></span></div>
+    <button class="round" data-c="gsearch" aria-label="Cari di TV"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
   </div>
 
   <div class="view" id="v-remote">
@@ -147,19 +190,25 @@ nav button[aria-current=page]{color:var(--warm)}
         <button id="ok">OK</button>
       </div>
       <div id="touch" hidden>Geser untuk pindah, ketuk untuk OK, tahan untuk menu</div>
+      <button class="round" data-c="gcontrols" aria-label="Kontrol cepat"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="3.5"/><rect x="3" y="13" width="18" height="7" rx="3.5"/><path d="M7 7.5h.01M17 16.5h.01"/></svg></button>
+      <button class="round" id="swap" aria-label="Ganti ke touchpad"><svg viewBox="0 0 24 24" id="swapped"></svg></button>
     </div>
     <div class="row">
       <button data-k="6" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M9 6l-5 5 5 5M4 11h10a5 5 0 0 1 0 10h-2"/></svg></button>
       <button data-k="7" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg></button>
-      <button data-c="gcontrols" aria-label="Kontrol cepat"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="3.5"/><rect x="3" y="13" width="18" height="7" rx="3.5"/><path d="M7 7.5h.01M17 16.5h.01"/></svg></button>
-      <button id="swap" aria-label="Ganti ke touchpad"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11l5 1.2a2.5 2.5 0 0 1 1.9 2.9L18 20H10l-4-5.5a1.5 1.5 0 0 1 2.3-1.9L9 13.4z"/></svg></button>
     </div>
-    <div class="row">
-      <button data-k="10" aria-label="Sebelumnya"><svg viewBox="0 0 24 24"><path d="M19 6v12l-10-6zM6 6v12"/></svg></button>
-      <button data-c="j-10" aria-label="Mundur 10 detik"><small>−10 dtk</small></button>
-      <button data-k="8" aria-label="Putar atau jeda"><svg viewBox="0 0 24 24" id="play"><path d="M7 5v14l11-7z"/></svg></button>
-      <button data-c="j10" aria-label="Maju 10 detik"><small>+10 dtk</small></button>
-      <button data-k="9" aria-label="Berikutnya"><svg viewBox="0 0 24 24"><path d="M5 6v12l10-6zM18 6v12"/></svg></button>
+    <div id="panel">
+      <div id="song" hidden>
+        <p><b id="title"></b><span id="artist"></span></p>
+        <div class="times"><span id="now"></span><input type="range" id="seek" min="0" max="100" value="0" aria-label="Posisi lagu"><span id="len"></span></div>
+      </div>
+      <div class="media">
+        <button data-k="10" aria-label="Sebelumnya"><svg viewBox="0 0 24 24"><path d="M19 6v12l-10-6zM6 6v12"/></svg></button>
+        <button data-c="j-10" aria-label="Mundur 10 detik">−10</button>
+        <button data-k="8" aria-label="Putar atau jeda"><svg viewBox="0 0 24 24" id="play"><path d="M7 5v14l11-7z"/></svg></button>
+        <button data-c="j10" aria-label="Maju 10 detik">+10</button>
+        <button data-k="9" aria-label="Berikutnya"><svg viewBox="0 0 24 24"><path d="M5 6v12l10-6zM18 6v12"/></svg></button>
+      </div>
     </div>
   </div>
 
@@ -199,11 +248,13 @@ nav button[aria-current=page]{color:var(--warm)}
   </div>
 
   <div class="slide">
-    <button data-k="13" id="mute" aria-label="Bisukan"><svg viewBox="0 0 24 24"><path id="mutes" d="M4 9.5v5h4l5 4v-13l-5 4zM17 9a4 4 0 0 1 0 6"/></svg></button>
+    <button class="round" data-k="13" id="mute" aria-label="Bisukan"><svg viewBox="0 0 24 24"><path id="mutes" d="M4 9.5v5h4l5 4v-13l-5 4zM17 9a4 4 0 0 1 0 6"/></svg></button>
+    <div class="level">
     <button data-k="12" data-hold aria-label="Volume turun"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
     <input type="range" id="volume" min="0" max="100" value="0" aria-label="Volume">
-    <button data-k="11" data-hold aria-label="Volume naik"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
     <output id="level"></output>
+    <button data-k="11" data-hold aria-label="Volume naik"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+    </div>
   </div>
   <nav aria-label="Bagian remote">
     <button data-v="remote" aria-current="page"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="4"/><path d="M12 7.5h.01M12 12h.01"/></svg>Remote</button>
@@ -306,6 +357,7 @@ async function ready() {
   modern = text(await ask('v'))[0] === 'V';
   // An older NanOS takes that question for a wrong key.
   if (!modern) await ask('T' + store.get('key'));
+  $('link').dataset.is = 'on';
   $('link').textContent = modern ? 'Tersambung' : 'Perbarui NanOS di TV untuk fitur lengkap';
   document.querySelector('nav').hidden = !modern;
   if (!modern) turn('remote');
@@ -354,6 +406,7 @@ async function lost() {
   drop();
   if (joining || !device) return;
   joining = true;
+  $('link').dataset.is = 'wait';
   $('link').textContent = 'Menyambungkan lagi…';
   for (let i = 0; i < 5; i++) {
     try { await open(); joining = false; return; } catch { await wait(500 * (i + 1)); }
@@ -400,6 +453,7 @@ async function look() {
 }
 function draw() {
   if (!modern) return;
+  $('link').dataset.is = tv.on === false ? 'off' : 'on';
   $('link').textContent = tv.on === false ? 'TV mati. Tekan daya untuk menyalakan.' : tv.z ? 'TV tidur ' + tv.z + ' menit lagi' : 'Tersambung';
   // The song's row would push the buttons away while typing.
   $('song').hidden = !tv.t || view === 'type';
@@ -410,7 +464,7 @@ function draw() {
     document.querySelector('.times').hidden = !(tv.len > 0);
     $('len').textContent = tv.len ? clock(tv.len) : '';
   }
-  $('play').innerHTML = tv.p ? '<path d="M8 5v14M16 5v14"/>' : '<path d="M7 5v14l11-7z"/>';
+  $('play').innerHTML = tv.p ? '<path d="M7 5h3v14H7zM14 5h3v14h-3z"/>' : '<path d="M7 5v14l11-7z"/>';
   if (dragging !== 'volume') { slider($('volume'), tv.v || 0); $('level').textContent = tv.m ? '0' : tv.v; }
   $('mute').setAttribute('aria-pressed', !!tv.m);
   $('mutes').setAttribute('d', tv.m ? 'M4 9.5v5h4l5 4v-13l-5 4zM17 9.5l4 5M21 9.5l-4 5' : 'M4 9.5v5h4l5 4v-13l-5 4zM17 9a4 4 0 0 1 0 6');
@@ -509,7 +563,6 @@ all('#remote button, #touch').forEach(buzzer);
 function choices() {
   for (const [b, k] of [['sound', 'quiet'], ['buzz', 'still']]) {
     $(b).setAttribute('aria-checked', String(!store.get(k)));
-    $(b).querySelector('em').textContent = store.get(k) ? 'Mati' : 'Nyala';
   }
   $('remote').classList.toggle('still', !!store.get('still'));
 }
@@ -596,6 +649,7 @@ tapOrHold($('touch'), (e, d) => {
 function pad(touch) {
   $('pad').hidden = touch; $('touch').hidden = !touch;
   $('swap').setAttribute('aria-label', touch ? 'Ganti ke tombol arah' : 'Ganti ke touchpad');
+  $('swapped').innerHTML = touch ? '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>' : '<rect x="3" y="5" width="18" height="14" rx="4"/><circle cx="12" cy="12" r="2.5"/>';
   store.set('touch', touch ? '1' : null);
 }
 $('swap').onclick = () => pad($('touch').hidden);
