@@ -273,6 +273,10 @@ async function long(command, tail, low) {
 // A held button never queues up behind a slow line: repeats are skipped while something is still on its way.
 function press(key, repeat) {
   if (!keys || (repeat && urgent.length)) return;
+  if (key === 14) { // a second press while the TV is still going off would turn it on again
+    if (performance.now() - powerAt < 1500) return;
+    powerAt = performance.now();
+  }
   lastKey = Date.now();
   const to = keys, value = Uint8Array.of(key);
   queue(() => to.writeValueWithoutResponse ? to.writeValueWithoutResponse(value) : to.writeValue(value)).catch(() => {});
@@ -518,6 +522,19 @@ choices();
 
 // ---- buttons ----
 
+// The unseen switch makes its own click after a tap, which looks just like one from a screen reader. So a click soon
+// after a finger belongs to that finger, and each finger gets one click at most.
+let finger = -1e9, taps = 0, clicked = 0;
+addEventListener('pointerdown', () => { finger = performance.now(); taps++; }, true);
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { finger = performance.now(); }, true);
+const byFinger = () => performance.now() - finger < 700;
+addEventListener('click', e => {
+  if (!byFinger()) return;
+  if (clicked === taps) e.stopPropagation();
+  clicked = taps;
+}, true);
+let powerAt = -1e9;
+
 let held, timer;
 function release() {
   clearTimeout(timer);
@@ -546,7 +563,7 @@ $('remote').addEventListener('click', e => {
   if (!b) return;
   if (!b.dataset.k && b.id !== 'ok') feel(b.id === 'erase' || b.id === 'clear' ? 'back' : b.id === 'enter' || b.dataset.app ? 'ok' : 'tap');
   // Screen readers and keyboards click without a pointer.
-  if (b.dataset.k && e.detail === 0) press(+b.dataset.k);
+  if (b.dataset.k && e.detail === 0 && !byFinger()) press(+b.dataset.k);
   if (b.dataset.c) command(b.dataset.c);
   if (b.dataset.v) turn(b.dataset.v);
   if (b.dataset.z) { store.set('sleep', b.dataset.z); command('z' + b.dataset.z); }
@@ -566,7 +583,7 @@ function tapOrHold(el, moved) {
   el.addEventListener('pointermove', e => { if (down && moved) moved(e, down); });
   el.addEventListener('pointerup', () => end(true));
   el.addEventListener('pointercancel', () => end(false));
-  el.addEventListener('click', e => { if (e.detail === 0) press(5); });
+  el.addEventListener('click', e => { if (e.detail === 0 && !byFinger()) press(5); });
 }
 tapOrHold($('ok'));
 tapOrHold($('touch'), (e, d) => {
