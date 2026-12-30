@@ -39,6 +39,9 @@ input[type=text]{width:100%;background:var(--low);border:0;border-radius:14px;pa
 form{display:grid;gap:12px}
 
 #remote{flex:1;min-height:0;display:flex;flex-direction:column}
+#remote button{position:relative;overflow:hidden}
+.buzz{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:1}
+.still .buzz{display:none}
 .bar{display:flex;align-items:center;gap:12px;padding:8px 20px}
 .bar button{width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
 #link{flex:1;text-align:center;color:var(--soft);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -52,13 +55,13 @@ form{display:grid;gap:12px}
 #v-remote{display:flex;flex-direction:column;gap:14px}
 #hold{flex:1;min-height:0;display:grid;place-items:center;container-type:size}
 #pad{position:relative;width:min(100cqw,100cqh,320px);aspect-ratio:1;border-radius:50%;background:var(--low);overflow:hidden;touch-action:none}
-#pad button{position:absolute;background:none;display:grid;place-items:center;touch-action:none}
+#remote #pad button{position:absolute;background:none;display:grid;place-items:center;touch-action:none}
 #pad .d.on{color:var(--warm)}
 #u,#n{left:25%;width:50%;height:30%}#u{top:0}#n{bottom:0}
 #l,#r{top:25%;height:50%;width:30%}#l{left:0}#r{right:0}
 #pad #ok{inset:30%;border-radius:50%;background:var(--mid);font-weight:600;font-size:18px}
 #pad #ok.on{background:var(--warm);color:var(--ink)}
-#touch{width:100%;height:100%;border-radius:28px;background:var(--low);display:grid;place-items:center;text-align:center;color:var(--soft);font-size:15px;touch-action:none;padding:20px}
+#touch{position:relative;overflow:hidden;width:100%;height:100%;border-radius:28px;background:var(--low);display:grid;place-items:center;text-align:center;color:var(--soft);font-size:15px;touch-action:none;padding:20px}
 #touch.on{background:var(--mid)}
 .row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
 .row button{height:54px;border-radius:18px;display:grid;place-items:center;touch-action:none}
@@ -188,6 +191,8 @@ nav button[aria-current=page]{color:var(--warm)}
     </div>
     <h2>Remote ini</h2>
     <div class="list">
+      <button id="sound" role="switch"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Suara tombol</span><em></em></button>
+      <button id="buzz" role="switch"><svg viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 9v6M19.5 9v6"/></svg><span>Getaran</span><em></em></button>
       <button id="again"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg><span>Muat ulang daftar aplikasi</span></button>
       <button id="leave"><svg viewBox="0 0 24 24"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg><span>Putuskan sambungan</span></button>
     </div>
@@ -435,6 +440,82 @@ $('seek').onchange = () => {
   tell('k' + Math.round(s * 1000)).then(async () => { tv.at = s; seenAt = Date.now(); await wait(500); dragging = null; look(); });
 };
 
+// ---- what a press sounds and feels like ----
+
+const Audio_ = window.AudioContext || window.webkitAudioContext;
+let audio;
+/** iOS lets sound start only from a finished tap, so every tap makes sure of it. */
+function wake() {
+  if (!Audio_ || store.get('quiet')) return;
+  try {
+    if (!audio) {
+      // Beside the phone's own music, and silent with the ring switch.
+      if (navigator.audioSession) navigator.audioSession.type = 'ambient';
+      audio = new Audio_({latencyHint: 'interactive'});
+    }
+    if (audio.state !== 'running') audio.resume().catch(() => {});
+  } catch {}
+}
+for (const t of ['pointerup', 'click']) addEventListener(t, wake, true);
+
+// Notes as [from Hz, to Hz, starts at s, lasts s, loudness].
+const SOUNDS = {
+  move: [[620, 520, 0, .045, .16]],
+  again: [[620, 560, 0, .03, .07]],
+  ok: [[520, 520, 0, .07, .2], [780, 780, .035, .1, .16]],
+  back: [[520, 390, 0, .09, .2]],
+  tap: [[440, 400, 0, .05, .15]],
+  on: [[392, 392, 0, .1, .16], [587, 587, .07, .1, .16], [784, 784, .14, .18, .16]],
+  off: [[784, 784, 0, .1, .15], [587, 587, .07, .1, .15], [392, 392, .14, .18, .15]],
+  no: [[220, 196, 0, .1, .22], [220, 185, .12, .14, .22]]
+};
+function play(name) {
+  if (!audio || audio.state !== 'running' || store.get('quiet')) return;
+  for (const [from, to, at, long, loud] of SOUNDS[name]) {
+    const t = audio.currentTime + at, tone = audio.createOscillator(), level = audio.createGain();
+    tone.type = 'triangle';
+    tone.frequency.setValueAtTime(from, t);
+    tone.frequency.exponentialRampToValueAtTime(to, t + long);
+    level.gain.setValueAtTime(0, t);
+    level.gain.linearRampToValueAtTime(loud, t + .004);
+    level.gain.exponentialRampToValueAtTime(.0005, t + long);
+    tone.connect(level).connect(audio.destination);
+    tone.start(t);
+    tone.stop(t + long + .02);
+  }
+}
+const soundOf = key => key === 5 ? 'ok' : key === 6 ? 'back' : key === 14 ? (tv.on === false ? 'on' : 'off') : key <= 4 ? 'move' : 'tap';
+/** Pressed: heard at once; felt at once only where the browser can vibrate. */
+function feel(name) {
+  play(name);
+  if (!store.get('still') && navigator.vibrate) navigator.vibrate(name === 'no' ? [20, 60, 20] : name === 'ok' ? 14 : 8);
+}
+/** iPhones have no vibration for web pages, but tapping a real switch is felt. So an unseen one lies on every button. */
+function buzzer(el) {
+  if (navigator.vibrate) return;
+  const i = document.createElement('input');
+  i.type = 'checkbox';
+  i.setAttribute('switch', '');
+  i.className = 'buzz';
+  i.tabIndex = -1;
+  i.setAttribute('aria-hidden', 'true');
+  el.append(i);
+}
+all('#remote button, #touch').forEach(buzzer);
+function choices() {
+  for (const [b, k] of [['sound', 'quiet'], ['buzz', 'still']]) {
+    $(b).setAttribute('aria-checked', String(!store.get(k)));
+    $(b).querySelector('em').textContent = store.get(k) ? 'Mati' : 'Nyala';
+  }
+  $('remote').classList.toggle('still', !!store.get('still'));
+}
+for (const [b, k] of [['sound', 'quiet'], ['buzz', 'still']]) $(b).addEventListener('click', () => {
+  store.set(k, store.get(k) ? null : '1');
+  choices();
+  wake();
+});
+choices();
+
 // ---- buttons ----
 
 let held, timer;
@@ -451,9 +532,10 @@ $('remote').addEventListener('pointerdown', e => {
   release();
   held = b; b.classList.add('on');
   const key = +b.dataset.k;
+  feel(soundOf(key));
   press(key);
   if ('hold' in b.dataset) {
-    const again = () => { press(key, true); timer = setTimeout(again, 120); };
+    const again = () => { play('again'); press(key, true); timer = setTimeout(again, 120); };
     timer = setTimeout(again, 420);
   } else if (key >= 8) setTimeout(look, 600);
 });
@@ -462,6 +544,7 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 $('remote').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
+  if (!b.dataset.k && b.id !== 'ok') feel(b.id === 'erase' || b.id === 'clear' ? 'back' : b.id === 'enter' || b.dataset.app ? 'ok' : 'tap');
   // Screen readers and keyboards click without a pointer.
   if (b.dataset.k && e.detail === 0) press(+b.dataset.k);
   if (b.dataset.c) command(b.dataset.c);
@@ -472,13 +555,13 @@ $('remote').addEventListener('click', e => {
 /** OK on release; held, it opens the menu of the app that is chosen on the home screen. */
 function tapOrHold(el, moved) {
   let down = null, menu;
-  const end = ok => { clearTimeout(menu); el.classList.remove('on'); if (down && ok && !down.used) press(5); down = null; };
+  const end = ok => { clearTimeout(menu); el.classList.remove('on'); if (down && ok && !down.used) { feel('ok'); press(5); } down = null; };
   el.addEventListener('pointerdown', e => {
     e.preventDefault();
     el.setPointerCapture(e.pointerId);
     el.classList.add('on');
     down = {x: e.clientX, y: e.clientY, used: false};
-    menu = setTimeout(() => { if (down && !down.used) { down.used = true; if (modern) tell('gmenu'); } }, 550);
+    menu = setTimeout(() => { if (down && !down.used) { down.used = true; if (modern) { feel('tap'); tell('gmenu'); } } }, 550);
   });
   el.addEventListener('pointermove', e => { if (down && moved) moved(e, down); });
   el.addEventListener('pointerup', () => end(true));
@@ -490,6 +573,7 @@ tapOrHold($('touch'), (e, d) => {
   const x = e.clientX - d.x, y = e.clientY - d.y, wide = Math.abs(x) > Math.abs(y);
   if (Math.max(Math.abs(x), Math.abs(y)) < 46) return;
   d.used = true; d.x = e.clientX; d.y = e.clientY;
+  feel('move');
   press(wide ? (x > 0 ? 4 : 3) : (y > 0 ? 2 : 1));
 });
 function pad(touch) {
@@ -505,6 +589,7 @@ function turn(v) {
   for (const n of ['remote', 'apps', 'type', 'more']) $('v-' + n).hidden = n !== v;
   all('nav button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   if (v !== 'type') $('text').blur();
+  if (v === 'apps') loadApps();
   draw();
 }
 
@@ -520,30 +605,48 @@ function tiles(list) {
     b.append(i, s);
     b.onclick = () => command('o' + key);
     b.dataset.app = key;
+    buzzer(b);
     return b;
   }));
 }
 const listed = s => (s || '').split('\n').filter(Boolean).map(l => l.split('\t'));
+let loading = false, stale = false;
+const bare = new Set(); // apps without a picture, not asked for again
+/** On connecting and each time the list is opened, so apps added to or removed from the TV follow. */
 async function loadApps() {
-  tiles(listed(store.get('apps')));
+  if (!modern || !entry) return;
+  if (loading) { stale = true; return; }
+  loading = true;
+  if (!$('apps').children.length) tiles(listed(store.get('apps')));
   try {
     const raw = text(await long('a', '', true)), list = listed(raw);
     if (!list.length) { $('noapps').textContent = 'Buka Home NanOS di TV sekali, lalu muat ulang daftar ini.'; return; }
-    if (raw !== store.get('apps')) { store.set('apps', raw); tiles(list); }
+    if (raw !== store.get('apps')) {
+      const here = new Set(list.map(a => a[0]));
+      for (const [key] of listed(store.get('apps'))) if (!here.has(key)) store.set('pic-' + key, null);
+      store.set('apps', raw);
+      tiles(list);
+    }
     for (const [key] of list) {
-      if (store.get('pic-' + key)) continue;
+      if (stale) break;
+      if (bare.has(key) || store.get('pic-' + key)) continue;
       const b = await long('i', ':' + key, true);
-      if (!b.length) continue;
+      if (!b.length) { bare.add(key); continue; }
       const pic = 'data:image/webp;base64,' + btoa(String.fromCharCode(...b));
       store.set('pic-' + key, pic);
       const i = all('#apps button').find(x => x.dataset.app === key)?.firstChild;
       if (i) { i.textContent = ''; i.style.backgroundImage = 'url(' + pic + ')'; }
     }
-  } catch {}
+  } catch {} finally {
+    loading = false;
+    if (stale) { stale = false; loadApps(); }
+  }
 }
 $('again').onclick = () => {
   for (const [key] of listed(store.get('apps'))) store.set('pic-' + key, null);
   store.set('apps', null);
+  bare.clear();
+  $('apps').replaceChildren();
   turn('apps');
   loadApps();
 };
@@ -553,6 +656,7 @@ $('again').onclick = () => {
 let sent = '', typing, busy = false;
 function field(state) {
   const f = $('field');
+  if (state === 2 && !f.classList.contains('bad') && view === 'type') feel('no');
   f.classList.toggle('bad', state === 2);
   f.textContent = state === 2 ? 'Ini kolom kata sandi. Demi keamanan, ketik langsung di TV.'
     : state === 1 ? 'Kolom teks di TV siap.' : 'Buka kolom teks di TV, lalu ketik di sini.';
